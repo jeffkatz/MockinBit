@@ -1,0 +1,7 @@
+{
+  "name": "MockinBit",
+  "description": "A professional marketing visualization tool that transforms product images into high-fidelity mockups using Gemini 2.5 Flash and Imagen 4.0 with perfect product consistency.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

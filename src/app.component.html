@@ -1,0 +1,185 @@
+
+<div class="flex flex-col h-screen max-h-screen overflow-hidden">
+  <!-- Top Navigation -->
+  <header class="h-16 flex-none glass border-b border-brand-umber/10 flex items-center justify-between px-6 z-50">
+    <div class="flex items-center gap-4">
+      <div class="h-9 w-9 bg-brand-umber rounded-lg flex items-center justify-center text-brand-light shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg font-black text-brand-umber tracking-tight flex items-center gap-2">
+          MockinBit 
+          <span class="text-[10px] bg-brand-umber/10 px-2 py-0.5 rounded text-brand-umber font-mono font-normal">STUDIO</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-md bg-brand-umber/5 border border-brand-umber/10">
+        <div class="h-2 w-2 rounded-full bg-brand-rose animate-pulse"></div>
+        <span class="text-[10px] font-mono font-bold text-brand-umber/60 uppercase">{{ statusMessage() }}</span>
+      </div>
+      
+      @if (uploadedImage()) {
+        <button (click)="reset()" class="text-[10px] font-black uppercase tracking-widest text-brand-rose hover:text-brand-umber transition-all px-3 py-1.5 border border-brand-rose/20 rounded-md hover:bg-brand-rose/5">
+          Reset Project
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Workspace Container -->
+  <div class="flex-grow flex flex-col md:flex-row overflow-hidden studio-grid">
+    
+    <!-- Sidebar / Inspector Panel -->
+    <aside class="w-full md:w-[380px] flex-none bg-brand-light border-r border-brand-umber/10 flex flex-col h-full overflow-y-auto z-40">
+      <div class="p-6 space-y-8 flex-grow">
+        
+        <!-- Asset Panel -->
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[11px] font-black uppercase tracking-[0.2em] text-brand-rose">Properties</h2>
+            <span class="text-[9px] font-mono text-brand-umber/30">REF: {{ isAnalyzing() ? 'BUSY' : 'READY' }}</span>
+          </div>
+
+          @if (!uploadedImage()) {
+            <div class="group relative aspect-square w-full rounded-2xl border border-dashed border-brand-beige bg-brand-beige/5 hover:border-brand-rose transition-all flex flex-col items-center justify-center cursor-pointer p-8">
+              <input type="file" (change)="onFileSelected($event)" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-10" />
+              <div class="text-center">
+                <div class="h-12 w-12 bg-white rounded-xl shadow-sm flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform border border-brand-umber/5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-brand-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p class="text-[11px] font-black uppercase tracking-widest text-brand-umber mb-1">Import Asset</p>
+                <p class="text-[9px] text-brand-rose/60 font-medium">Capture original identity</p>
+              </div>
+            </div>
+          } @else {
+            <div class="space-y-5">
+              <div class="relative rounded-xl overflow-hidden border border-brand-umber/10 shadow-sm bg-white p-2">
+                <img [src]="uploadedImage()" class="w-full h-auto rounded-lg max-h-48 object-contain" alt="Original Reference" />
+                @if (isAnalyzing()) {
+                  <div class="absolute inset-0 glass flex items-center justify-center flex-col gap-3">
+                    <div class="h-8 w-8 border-2 border-brand-rose border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-[9px] font-black uppercase tracking-widest text-brand-umber">Encoding Map...</p>
+                  </div>
+                }
+              </div>
+
+              @if (productDescription() && !isAnalyzing()) {
+                <div class="bg-white p-4 rounded-xl border border-brand-umber/5">
+                  <div class="flex items-center gap-2 mb-2">
+                    <div class="h-1.5 w-1.5 rounded-full bg-brand-rose"></div>
+                    <span class="text-[9px] font-bold text-brand-rose uppercase tracking-[0.2em]">Identity Lock</span>
+                  </div>
+                  <p class="text-[10px] text-brand-umber/50 leading-relaxed font-mono italic">
+                    {{ productDescription().slice(0, 150) }}...
+                  </p>
+                </div>
+              }
+              
+              <button 
+                [disabled]="isAnalyzing() || isGenerating()"
+                (click)="generateAllMockups()"
+                class="w-full py-4 bg-brand-umber hover:bg-black disabled:bg-brand-beige/50 text-brand-light rounded-xl font-black uppercase tracking-widest shadow-xl shadow-brand-umber/10 transition-all active:scale-[0.98] flex items-center justify-center gap-3 text-[10px]"
+              >
+                @if (isGenerating()) {
+                  <div class="h-4 w-4 border-2 border-brand-light border-t-transparent rounded-full animate-spin"></div>
+                  Processing...
+                } @else {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Initialize Render
+                }
+              </button>
+            </div>
+          }
+        </section>
+
+        <!-- Scene Config -->
+        @if (mockups()[0].url || isGenerating()) {
+          <section class="border-t border-brand-umber/10 pt-8">
+            <h2 class="text-[11px] font-black uppercase tracking-[0.2em] text-brand-rose mb-4">Parameters</h2>
+            
+            <div class="space-y-4">
+              <div>
+                <label class="text-[10px] font-bold text-brand-umber/40 uppercase mb-2 block">Atmosphere Instruction</label>
+                <textarea 
+                  [(ngModel)]="editPrompt"
+                  placeholder="Lighting, weather, style..."
+                  class="w-full h-28 p-4 rounded-xl bg-white border border-brand-umber/10 focus:ring-1 focus:ring-brand-rose focus:border-transparent outline-none resize-none text-[11px] text-brand-umber shadow-inner font-mono"
+                ></textarea>
+              </div>
+
+              <button 
+                [disabled]="isGenerating() || !editPrompt().trim()"
+                (click)="applyEdit()"
+                class="w-full py-3 bg-brand-rose hover:bg-brand-umber text-brand-light rounded-xl font-bold transition-all text-[10px] uppercase tracking-widest"
+              >
+                Sync Transformation
+              </button>
+            </div>
+          </section>
+        }
+      </div>
+
+      <!-- System Log Terminal -->
+      <div class="mt-auto p-6 bg-brand-umber/5 border-t border-brand-umber/10">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[9px] font-black text-brand-umber uppercase tracking-widest">System Logs</span>
+          <div class="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)]"></div>
+        </div>
+        <div class="space-y-1">
+          @for (log of logs(); track log) {
+            <p class="text-[9px] font-mono text-brand-umber/60 border-l border-brand-umber/20 pl-2">{{ log }}</p>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- Canvas Workspace -->
+    <main class="flex-grow overflow-y-auto p-8 lg:p-16 bg-[#d6d3cb] relative">
+      @if (!mockups()[0].url && !isGenerating()) {
+        <div class="h-full flex flex-col items-center justify-center text-center">
+          <div class="h-32 w-32 bg-brand-light rounded-3xl border border-brand-umber/10 shadow-2xl flex items-center justify-center text-brand-beige mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-black text-brand-umber mb-4">Workspace Empty</h3>
+          <p class="text-[10px] text-brand-rose max-w-xs mx-auto font-bold uppercase tracking-[0.3em] leading-loose">
+            Upload source asset to initialize the design pipeline
+          </p>
+        </div>
+      } @else {
+        <div class="max-w-6xl mx-auto space-y-16 pb-32">
+          <div class="flex items-center justify-between border-b border-brand-umber/10 pb-6">
+            <h3 class="text-[12px] font-black uppercase tracking-[0.4em] text-brand-umber">Visual Frameworks</h3>
+            <span class="text-[10px] font-mono text-brand-rose font-bold">{{ mockups().length }} Modules Active</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            @for (mockup of mockups(); track mockup.type) {
+              <div [class.md:col-span-2]="mockup.type === 'billboard' || mockup.type === 'laptop'">
+                <app-mockup-card 
+                  [imageUrl]="mockup.url" 
+                  [videoUrl]="mockup.videoUrl"
+                  [title]="mockup.type === 'phone' ? 'Mobile App v1.0' : (mockup.type === 'laptop' ? 'Digital Desktop' : mockup.type)" 
+                  [loading]="mockup.loading"
+                  [videoLoading]="mockup.videoLoading"
+                  [videoError]="mockup.videoError"
+                  (requestVideo)="generateVideo(mockup)"
+                />
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </main>
+  </div>
+</div>
